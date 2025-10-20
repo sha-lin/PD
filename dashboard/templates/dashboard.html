@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+
+<style>
+.list-group-item {
+  border: none;
+  border-left: 4px solid transparent;
+  transition: all 0.3s ease;
+}
+.list-group-item.active {
+  background-color: #0d6efd;
+  color: white;
+  border-left-color: #0a58ca;
+}
+.list-group-item:hover {
+  background-color: #e9ecef;
+}
+</style>
+
+<div class="tab-content" id="dashboardTabContent">
+
+  <!-- ================= DASHBOARD TAB ================= -->
+  <div class="tab-pane fade show active" id="dashboardTab" role="tabpanel" aria-labelledby="dashboard-tab">
+    <div class="row g-4 mb-4">
+      <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-3 text-center">
+          <h6>Total Clients</h6>
+          <h3>{{ clients.count }}</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-3 text-center">
+          <h6>Total Jobs</h6>
+          <h3>{{ jobs.count }}</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-3 text-center">
+          <h6>Pending Jobs</h6>
+          <h3>{{ pending_count }}</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-3 text-center">
+          <h6>Completed Jobs</h6>
+          <h3>{{ completed_count }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Project Status Pie Chart -->
+      <div class="col-md-6">
+        <div class="card shadow-sm p-3">
+          <h6 class="text-center mb-3">Project Status</h6>
+          <canvas id="projectStatusChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Most Ordered Products Horizontal Bar Chart -->
+      <div class="col-md-6">
+        <div class="card shadow-sm p-3">
+          <h6 class="text-center mb-3">Most Ordered Products</h6>
+          <canvas id="productBarChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CLIENTS TAB ================= -->
+  <div class="tab-pane fade" id="clientsTab" role="tabpanel" aria-labelledby="clients-tab">
+    <h4 class="fw-bold mb-3"><i class="fas fa-users"></i> Clients</h4>
+
+    <div class="card p-3 shadow-sm mb-4">
+  <h6 class="fw-bold mb-3 text-secondary">Search or Add Client</h6>
+  <form method="GET" action="{% url 'dashboard:dashboard' %}">
+    <input type="text" name="search" class="form-control" placeholder="Search client by name or email">
+  </form>
+  <hr>
+  <form method="POST">
+    {% csrf_token %}
+    {{ client_form.as_p }}
+    <button type="submit" name="add_client" class="btn btn-primary mt-2">Save Client</button>
+  </form>
+</div>
+
+
+    <div class="card shadow-sm p-3">
+      <h6 class="fw-bold mb-3 text-secondary">Clients List</h6>
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for client in clients %}
+          <tr>
+            <td>{{ client.company_name }}</td>
+            <td>{{ client.email }}</td>
+            <td>{{ client.phone }}</td>
+            <td>{{ client.address }}</td>
+            <td><a href="{% url 'dashboard:view_client' client.id %}" class="btn btn-sm btn-outline-primary">View</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center">No clients available.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ================= JOBS TAB ================= -->
+  <div class="tab-pane fade" id="jobsTab" role="tabpanel" aria-labelledby="jobs-tab">
+    <h4 class="fw-bold mb-3"><i class="fas fa-briefcase"></i> Jobs</h4>
+    <div class="card shadow-sm p-3">
+      <table class="table table-bordered table-hover mt-2">
+        <thead class="table-light">
+          <tr>
+            <th>Client</th>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Person In Charge</th>
+            <th>Status</th>
+            <th>Due Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for job in jobs %}
+          <tr data-job-id="{{ job.id }}">
+            <td>{{ job.client.company_name }}</td>
+            <td>{{ job.product.name }}</td>
+            <td>{{ job.quantity }}</td>
+            <td>
+              <input type="text" class="form-control form-control-sm assigned-to" value="{{ job.person_in_charge }}">
+            </td>
+            <td>
+              <select class="form-select form-select-sm status">
+                <option value="Pending" {% if job.status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="In Progress" {% if job.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                <option value="Completed" {% if job.status == 'Completed' %}selected{% endif %}>Completed</option>
+              </select>
+            </td>
+            <td><input type="date" class="form-control form-control-sm due-date" value="{{ job.due_date|date:'Y-m-d' }}"></td>
+            <td>
+        <a href="{% url 'dashboard:job_quotes' job.id %}" class="btn btn-sm btn-primary">
+          View Quotes
+        </a>
+      </td>
+            <td><button class="btn btn-sm btn-outline-success update-job">Update</button></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center">No jobs available.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ================= REPORTS TAB ================= -->
+  <div class="tab-pane fade" id="reportsTab" role="tabpanel" aria-labelledby="reports-tab">
+    <h4 class="fw-bold mb-3"><i class="fas fa-file-lines"></i> Reports</h4>
+    <div class="card p-3 shadow-sm">
+      <p>Reports content will go here (charts, summaries, etc.)</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CHARTS SCRIPT ================= -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  // Project Status Pie Chart
+  const statusCtx = document.getElementById("projectStatusChart").getContext("2d");
+  new Chart(statusCtx, {
+    type: "pie",
+    data: {
+      labels: ["Pending", "In Progress", "Completed"],
+      datasets: [{
+        data: [{{ pending_count }}, {{ in_progress_count }}, {{ completed_count }}],
+        backgroundColor: ["#ffc107", "#17a2b8", "#28a745"]
+      }]
+    },
+    options: { responsive: true }
+  });
+
+  // Most Ordered Products Horizontal Bar Chart
+  const productCtx = document.getElementById("productBarChart").getContext("2d");
+  new Chart(productCtx, {
+    type: "bar",
+    data: {
+      labels: {{ product_labels|safe }},
+      datasets: [{
+        label: "Quantity Ordered",
+        data: {{ product_quantities|safe }},
+        backgroundColor: "#007bff"
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true },
+        y: { ticks: { font: { size: 12 } } }
+      }
+    }
+  });
+
+  // Job Update AJAX
+  document.querySelectorAll(".update-job").forEach(button => {
+    button.addEventListener("click", function() {
+      const row = this.closest("tr");
+      const jobId = row.dataset.jobId;
+      const personInCharge = row.querySelector(".assigned-to").value;
+      const status = row.querySelector(".status").value;
+      const dueDate = row.querySelector(".due-date").value;
+
+      const formData = new FormData();
+      formData.append("id", jobId);
+      formData.append("person_in_charge", personInCharge);
+      formData.append("status", status);
+      formData.append("due_date", dueDate);
+
+      fetch("{% url 'dashboard:update_job' %}", {
+        method: "POST",
+        headers: { "X-CSRFToken": "{{ csrf_token }}" },
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          alert("Job updated successfully!");
+        } else {
+          alert("Error: " + data.error);
+        }
+      })
+      .catch(error => alert("Request failed: " + error));
+    });
+  });
+});
+</script>
+{% endblock %}

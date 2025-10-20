@@ -1,0 +1,49 @@
+{% extends 'dashboard/base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Quotes</h2>
+  <a href="{% url 'dashboard:add_quote' %}" class="btn btn-primary mb-3">Add Quote</a>
+
+  {% if messages %}
+  <div>
+    {% for message in messages %}
+      <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Job</th>
+        <th>Version</th>
+        <th>Price</th>
+        <th>Notes</th>
+        <th>Created At</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for quote in quotes %}
+      <tr>
+        <td>{{ quote.id }}</td>
+        <td>{{ quote.job }}</td>
+        <td>{{ quote.version }}</td>
+        <td>{{ quote.price }}</td>
+        <td>{{ quote.notes|default:"-" }}</td>
+        <td>{{ quote.created_at|date:"Y-m-d" }}</td>
+        <td>
+          <a href="{% url 'dashboard:edit_quote' quote.id %}" class="btn btn-sm btn-warning">Edit</a>
+          <a href="{% url 'dashboard:delete_quote' quote.id %}" class="btn btn-sm btn-danger">Delete</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" class="text-center">No quotes found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

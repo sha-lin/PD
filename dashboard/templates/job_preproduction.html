@@ -1,0 +1,85 @@
+{# dashboard/templates/job_preproduction.html #}
+{% extends 'base.html' %}
+{% block title %}Pre-production - Job {{ job.id }}{% endblock %}
+{% block content %}
+<div class="container mt-3">
+  <h3>Pre-production for Job {{ job.id }} — {{ job.client.company_name }}</h3>
+
+  <div class="row">
+    <div class="col-md-6">
+      <h5>Artworks</h5>
+      <ul class="list-group mb-3">
+        {% for art in artworks %}
+          <li class="list-group-item">
+            v{{ art.version }} — {{ art.status }} — uploaded {{ art.uploaded_at|date:"Y-m-d H:i" }}<br>
+            Remarks: {{ art.remarks|default:"-" }}
+            <a href="{{ art.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary mt-2">Download</a>
+          </li>
+        {% empty %}
+          <li class="list-group-item">No artworks</li>
+        {% endfor %}
+      </ul>
+
+      <h6>Upload Artwork</h6>
+      <form method="post" action="{% url 'dashboard:upload_artwork' job.id %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ art_form.as_p }}
+        <button class="btn btn-primary" type="submit">Upload</button>
+      </form>
+
+      <hr>
+
+      <h5>Sample Requests</h5>
+      <ul class="list-group mb-3">
+        {% for s in samples %}
+          <li class="list-group-item">
+            Required: {{ s.sample_required }} — Sent: {{ s.sample_sent }} — Cost: {{ s.sample_cost|default:"-" }}<br>
+            {{ s.remarks|default:"-" }}
+          </li>
+        {% empty %}
+          <li class="list-group-item">No sample requests</li>
+        {% endfor %}
+      </ul>
+
+      <h6>Request Sample</h6>
+      <form method="post" action="{% url 'dashboard:request_sample' job.id %}">
+        {% csrf_token %}
+        {{ sample_form.as_p }}
+        <button class="btn btn-primary" type="submit">Request Sample</button>
+      </form>
+
+    </div>
+
+    <div class="col-md-6">
+      <h5>Proof & Approval</h5>
+      {% if proof %}
+        <p>Proof file: {% if proof.proof_file %}<a href="{{ proof.proof_file.url }}" target="_blank">Download</a>{% else %}-{% endif %}</p>
+        <p>Approved: {{ proof.client_approved }}</p>
+        {% if proof.client_approved %}
+          <p>Approved by {{ proof.approved_by.get_full_name|default:proof.approved_by.username }} at {{ proof.approved_at }}</p>
+        {% endif %}
+      {% else %}
+        <p>No proof yet</p>
+      {% endif %}
+
+      <h6>Upload Proof & Approve</h6>
+      <form method="post" action="{% url 'dashboard:approve_proof' job.id %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ proof_form.as_p }}
+        <button class="btn btn-success" type="submit">Upload & Approve</button>
+      </form>
+
+      <hr>
+      <h6>Production Handoff</h6>
+      <form method="post" action="{% url 'dashboard:production_handoff' job.id %}">
+        {% csrf_token %}
+        <button class="btn btn-warning" type="submit">Mark Ready for Sourcing</button>
+      </form>
+
+      <div class="mt-3">
+        <a href="{% url 'dashboard:job_quotes' job.id %}" class="btn btn-secondary">Back to Quotes</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

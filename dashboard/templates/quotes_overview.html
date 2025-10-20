@@ -1,0 +1,23 @@
+{# dashboard/templates/quotes_overview.html #}
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-3">
+  <h3>All Quotes Overview</h3>
+  <table class="table table-striped">
+    <thead><tr><th>Job</th><th>Version</th><th>Selling</th><th>Vendor Est</th><th>Created</th></tr></thead>
+    <tbody>
+    {% for q in quotes %}
+      <tr>
+        <td><a href="{% url 'dashboard:job_quotes' q.job.id %}">Job {{ q.job.id }}</a></td>
+        <td>{{ q.version }}</td>
+        <td>{{ q.selling_price }}</td>
+        <td>{{ q.estimated_vendor_price }}</td>
+        <td>{{ q.created_at|date:"Y-m-d H:i" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">No quotes</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

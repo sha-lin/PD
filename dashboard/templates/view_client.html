@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+  <h3 class="mb-3"><i class="fas fa-user"></i> {{ client.company_name }}</h3>
+  <p><strong>Email:</strong> {{ client.email }}</p>
+  <p><strong>Phone:</strong> {{ client.phone }}</p>
+  <p><strong>Address:</strong> {{ client.address }}</p>
+
+  <hr>
+  <h4>Jobs for {{ client.company_name }}</h4>
+
+  <table class="table table-bordered table-hover mt-3">
+    <thead class="thead-dark">
+      <tr>
+        <th>Product</th>
+        <th>Quantity</th>
+        <th>Person In Charge</th>
+        <th>Status</th>
+        <th>Order Date</th>
+        <th>Due Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for job in jobs %}
+      <tr>
+        <td>{{ job.product.name }}</td>
+        <td>{{ job.quantity }}</td>
+        <td>{{ job.person_in_charge }}</td>
+        <td>{{ job.status }}</td>
+        <td>{{ job.order_date }}</td>
+        <td>{{ job.due_date }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center">No jobs found for this client.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <hr>
+<h5>Add New Job</h5>
+<form method="POST" class="mt-3">
+  {% csrf_token %}
+  <div class="row g-3">
+    <!-- Product Dropdown -->
+    <div class="col-md-3">
+      <select name="product" class="form-select" required>
+        <option value="" disabled selected>Select Product</option>
+        {% for product in products %}
+          <option value="{{ product.name }}">{{ product.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Quantity -->
+    <div class="col-md-2">
+      <input type="number" name="quantity" class="form-control" placeholder="Quantity" required>
+    </div>
+
+    <!-- Person In Charge -->
+    <div class="col-md-2">
+      <input type="text" name="person_in_charge" class="form-control" placeholder="Person in Charge" required>
+    </div>
+
+    <!-- Status -->
+    <div class="col-md-2">
+      <select name="status" class="form-select" required>
+        <option value="Pending">Pending</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Completed">Completed</option>
+      </select>
+    </div>
+
+    <!-- Order Date -->
+    <div class="col-md-2">
+      <input type="date" name="order_date" class="form-control" required>
+    </div>
+
+    <!-- Due Date -->
+    <div class="col-md-2">
+      <input type="date" name="due_date" class="form-control" required>
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <button type="submit" class="btn btn-success">Add Job</button>
+    <a href="{% url 'dashboard:dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+  </div>
+</form>
+
+</div>
+{% endblock %}

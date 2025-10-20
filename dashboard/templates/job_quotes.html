@@ -1,0 +1,80 @@
+{# dashboard/templates/job_quotes.html #}
+{% extends 'base.html' %}
+{% block title %}Quotes for Job {{ job.id }}{% endblock %}
+{% block content %}
+<div class="container mt-3">
+  <h3>Quotes for Job {{ job.id }} — {{ job.client.company_name }}</h3>
+
+  <div class="row">
+    <div class="col-md-6">
+      <h5>Existing Quote Versions</h5>
+      <ul class="list-group mb-3">
+        {% for q in quotes %}
+          <li class="list-group-item">
+            <strong>V{{ q.version }}</strong> — Selling: {{ q.selling_price }} | Base: {{ q.base_cost }} |
+            Vendor Est: {{ q.estimated_vendor_price }} <br>
+<small>
+  Created: {{ q.created_at }} by 
+  {% if q.created_by %}
+    {{ q.created_by.username }}
+  {% else %}
+    System
+  {% endif %}
+</small>
+            <p>{{ q.notes|default:"-" }}</p>
+
+            <details>
+              <summary>Communications ({{ q.communications.count }})</summary>
+              <ul>
+                {% for c in q.communications.all %}
+<li>
+  {{ c.created_at|date:"Y-m-d H:i" }} — 
+  {% if c.created_by %}
+    {{ c.created_by.get_full_name|default:c.created_by.username }}
+  {% else %}
+    System
+  {% endif %}
+  : {{ c.message }}
+</li>
+                {% empty %}
+                <li>No logs</li>
+                {% endfor %}
+              </ul>
+            </details>
+          </li>
+        {% empty %}
+          <li class="list-group-item">No quotes yet</li>
+        {% endfor %}
+      </ul>
+
+      <a href="{% url 'dashboard:job_preproduction' job.id %}" class="btn btn-secondary">Pre-production</a>
+    </div>
+
+    <div class="col-md-6">
+      <h5>Create New Quote Version</h5>
+      <form method="post" action="{% url 'dashboard:create_quote_version' job.id %}">
+        {% csrf_token %}
+        {{ create_form.as_p }}
+        <button class="btn btn-primary" type="submit">Create Quote Version</button>
+      </form>
+
+      <hr>
+
+      <h5>Override Selling Price (Requires Note)</h5>
+      <form method="post" action="{% url 'dashboard:override_quote_price' job.id %}">
+        {% csrf_token %}
+        {{ override_form.as_p }}
+        <button class="btn btn-danger" type="submit">Override & Create New Version</button>
+      </form>
+
+      <hr>
+      <h5>Log a quick communication</h5>
+      <form method="post" action="{% url 'dashboard:job_quotes' job.id %}">
+        {% csrf_token %}
+        {{ comm_form.as_p }}
+        <button class="btn btn-secondary" type="submit">Log Communication</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
