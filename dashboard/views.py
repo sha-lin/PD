@@ -27,6 +27,13 @@ def dashboard(request):
     pending_count = jobs.filter(status='Pending').count()
     in_progress_count = jobs.filter(status='In Progress').count()
     completed_count = jobs.filter(status='Completed').count()
+
+    # Filtered jobs for Job Board
+    pending_jobs = jobs.filter(status='Pending')[:3]
+    in_progress_jobs = jobs.filter(status='In Progress')[:3]
+    completed_jobs = jobs.filter(status='Completed')[:3]
+
+    # Products chart data
     product_labels = [job.product.name for job in jobs]
     product_quantities = [job.quantity for job in jobs]
 
@@ -37,10 +44,14 @@ def dashboard(request):
         'pending_count': pending_count,
         'in_progress_count': in_progress_count,
         'completed_count': completed_count,
+        'pending_jobs': pending_jobs,
+        'in_progress_jobs': in_progress_jobs,
+        'completed_jobs': completed_jobs,
         'product_labels': product_labels,
         'product_quantities': product_quantities,
     }
     return render(request, 'dashboard.html', context)
+
 
 # -------------------------
 # AJAX: Add Job
@@ -559,3 +570,34 @@ def production_handoff(request, job_id):
     else:
         messages.error(request, "Job must be client-approved first.")
     return redirect('dashboard:job_preproduction', job_id=job.id)
+
+
+from .models import Customer
+from .forms_dashboard import ClientForm
+
+def clients_page(request):
+    search_query = request.GET.get("search", "")
+    clients = Customer.objects.all()
+
+    if search_query:
+        clients = clients.filter(company_name__icontains=search_query) | clients.filter(email__icontains=search_query)
+
+    if request.method == "POST":
+        form = ClientForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("dashboard:clients_page")
+    else:
+        form = ClientForm()
+
+    return render(request, "clients.html", {
+        "clients": clients,
+        "client_form": form,
+    })
+
+
+def jobs_page(request):
+    jobs = Job.objects.all()
+    return render(request, 'jobs.html', {'jobs': jobs})
+
+

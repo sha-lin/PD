@@ -117,6 +117,11 @@ class Job(models.Model):
         ('Client Approved (V-Final)', 'Client Approved (V-Final)'),
         ('Ready for Sourcing', 'Ready for Sourcing'),
     ]
+    PRIORITY_CHOICES = [
+        ('High', 'High'),
+        ('Medium', 'Medium'),
+        ('Low', 'Low'),
+    ]
 
     client = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name='jobs')
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
@@ -125,6 +130,7 @@ class Job(models.Model):
     # person in charge / assigned user
     assigned_to = models.CharField(max_length=150, blank=True, null=True)
     status = models.CharField(max_length=40, choices=STATUS_CHOICES, default='Pending')
+    
 
     # costing / negotiation fields
     order_date = models.DateField(default=timezone.now)

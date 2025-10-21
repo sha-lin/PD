@@ -7,6 +7,7 @@
   <p><strong>Email:</strong> {{ client.email }}</p>
   <p><strong>Phone:</strong> {{ client.phone }}</p>
   <p><strong>Address:</strong> {{ client.address }}</p>
+<p><strong>Preferred Communication Channel:</strong> {{ client.preferred_channel }}</p>
 
   <hr>
   <h4>Jobs for {{ client.company_name }}</h4>
@@ -71,6 +72,7 @@
         <option value="Completed">Completed</option>
       </select>
     </div>
+    
 
     <!-- Order Date -->
     <div class="col-md-2">
@@ -91,3 +93,4 @@
 
 </div>
 {% endblock %}
+

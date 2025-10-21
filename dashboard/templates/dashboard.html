@@ -2,249 +2,544 @@
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 
-
 <style>
-.list-group-item {
-  border: none;
-  border-left: 4px solid transparent;
+body {
+  background-color: #f5f7fb;
+}
+
+/* Navigation Cards */
+.nav-card {
+  background: none;
+  border-radius: 0px;
+  padding: 1.2rem;
+  text-align: center;
   transition: all 0.3s ease;
+  cursor: pointer;
+  text-decoration: none;
+  display: block;
 }
-.list-group-item.active {
-  background-color: #0d6efd;
-  color: white;
-  border-left-color: #0a58ca;
+.nav-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(13, 38, 76, 0.12);
 }
-.list-group-item:hover {
-  background-color: #e9ecef;
+.nav-card-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.75rem;
+  font-size: 1.5rem;
+}
+.nav-card-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+/* Job Board Summary Cards */
+.summary-card {
+  background: #fff;
+  border-radius: 0px;
+  padding: 1rem;
+  border-left: 4px solid;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.summary-card h3 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0;
+}
+.summary-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #6c757d;
+}
+
+/* Tables */
+.modern-table {
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.modern-table table {
+  margin: 0;
+}
+.modern-table thead {
+  background-color: #f8fafc;
+}
+.modern-table th {
+  color: #6c757d;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  border: none;
+  padding: 1rem;
+}
+.modern-table td {
+  padding: 1rem;
+  vertical-align: middle;
+  border-top: 1px solid #f1f3f5;
+}
+
+/* Status badges */
+.status-badge {
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Chart containers */
+.chart-container {
+  background: #fff;
+  border-radius: 10px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+/* Section headers */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.section-header h5 {
+  font-weight: 700;
+  color: #2c3e50;
+  margin: 0;
+}
+.section-header .filter-select {
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+/* Responsive adjustments */
+@media (min-width: 768px) {
+  .col-md-1-5 {
+    flex: 0 0 12.5%;
+    max-width: 12.5%;
+  }
+}
+
+/* Mobile responsive styles */
+@media (max-width: 991px) {
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .section-header > div {
+    width: 100%;
+  }
+  
+  .section-header .btn-group,
+  .section-header .filter-select {
+    width: 100%;
+  }
+  
+  .nav-card-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+  }
+  
+  .nav-card-title {
+    font-size: 0.8rem;
+  }
+  
+  .modern-table {
+    overflow-x: auto;
+  }
+  
+  .summary-card h3 {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .nav-card {
+    padding: 0.8rem 0.5rem;
+  }
+  
+  .modern-table th,
+  .modern-table td {
+    padding: 0.5rem;
+    font-size: 0.85rem;
+  }
+  
+  .section-header h5 {
+    font-size: 1rem;
+  }
+  
+  .chart-container {
+    padding: 1rem;
+  }
+  
+  /* Hide some table columns on mobile */
+  .modern-table td:nth-child(4),
+  .modern-table th:nth-child(4) {
+    display: none;
+  }
+}
+
+@media (max-width: 576px) {
+  .col-6 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+  
+  .summary-card {
+    padding: 0.75rem;
+  }
+  
+  .summary-card h3 {
+    font-size: 1.3rem;
+  }
+  
+  .summary-card p {
+    font-size: 0.8rem;
+  }
 }
 </style>
 
-<div class="tab-content" id="dashboardTabContent">
-
-  <!-- ================= DASHBOARD TAB ================= -->
-  <div class="tab-pane fade show active" id="dashboardTab" role="tabpanel" aria-labelledby="dashboard-tab">
-    <div class="row g-4 mb-4">
-      <div class="col-md-3">
-        <div class="card shadow-sm border-0 p-3 text-center">
-          <h6>Total Clients</h6>
-          <h3>{{ clients.count }}</h3>
+<div class="container-fluid">
+  
+  <!-- ================= NAVIGATION CARDS ================= -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-1-5 col-md-3 col-sm-4 col-6">
+      <a href="#ordersTab" data-bs-toggle="tab" class="nav-card">
+        <div class="nav-card-icon" style="background-color: #e3f2fd;">
+          <i class="fas fa-shopping-cart" style="color: #1976d2;"></i>
         </div>
-      </div>
-      <div class="col-md-3">
-        <div class="card shadow-sm border-0 p-3 text-center">
-          <h6>Total Jobs</h6>
-          <h3>{{ jobs.count }}</h3>
-        </div>
-      </div>
-      <div class="col-md-3">
-        <div class="card shadow-sm border-0 p-3 text-center">
-          <h6>Pending Jobs</h6>
-          <h3>{{ pending_count }}</h3>
-        </div>
-      </div>
-      <div class="col-md-3">
-        <div class="card shadow-sm border-0 p-3 text-center">
-          <h6>Completed Jobs</h6>
-          <h3>{{ completed_count }}</h3>
-        </div>
-      </div>
+        <p class="nav-card-title">Orders</p>
+      </a>
     </div>
-
-    <div class="row g-4">
-      <!-- Project Status Pie Chart -->
-      <div class="col-md-6">
-        <div class="card shadow-sm p-3">
-          <h6 class="text-center mb-3">Project Status</h6>
-          <canvas id="projectStatusChart"></canvas>
+    <div class="col-lg-1-5 col-md-3 col-sm-4 col-6">
+      <a href="#quotesTab" data-bs-toggle="tab" class="nav-card">
+        <div class="nav-card-icon" style="background-color: #e8f5e9;">
+          <i class="fas fa-comment-dots" style="color: #43a047;"></i>
         </div>
-      </div>
-
-      <!-- Most Ordered Products Horizontal Bar Chart -->
-      <div class="col-md-6">
-        <div class="card shadow-sm p-3">
-          <h6 class="text-center mb-3">Most Ordered Products</h6>
-          <canvas id="productBarChart"></canvas>
-        </div>
-      </div>
+        <p class="nav-card-title">Quotes</p>
+      </a>
     </div>
+    <div class="col-lg-1-5 col-md-3 col-sm-4 col-6">
+      <a href="#customersTab" data-bs-toggle="tab" class="nav-card">
+        <div class="nav-card-icon" style="background-color: #fff3e0;">
+          <i class="fas fa-users" style="color: #fb8c00;"></i>
+        </div>
+        <p class="nav-card-title">Customers</p>
+      </a>
+    </div>
+    <div class="col-lg-1-5 col-md-3 col-sm-4 col-6">
+      <a href="#productsTab" data-bs-toggle="tab" class="nav-card">
+        <div class="nav-card-icon" style="background-color: #fce4ec;">
+          <i class="fas fa-box" style="color: #d81b60;"></i>
+        </div>
+        <p class="nav-card-title">Products</p>
+      </a>
+    </div>
+    <div class="col-lg-1-5 col-md-3 col-sm-4 col-6">
+      <a href="#templatesTab" data-bs-toggle="tab" class="nav-card">
+        <div class="nav-card-icon" style="background-color: #f3e5f5;">
+          <i class="fas fa-file-alt" style="color: #8e24aa;"></i>
+        </div>
+        <p class="nav-card-title">Reports</p>
+      </a>
+    </div>
+    
   </div>
 
-  <!-- ================= CLIENTS TAB ================= -->
-  <div class="tab-pane fade" id="clientsTab" role="tabpanel" aria-labelledby="clients-tab">
-    <h4 class="fw-bold mb-3"><i class="fas fa-users"></i> Clients</h4>
+  <!-- ================= MAIN CONTENT ROW ================= -->
+  <div class="row g-4">
+    
+    <!-- LEFT COLUMN: Recent Orders -->
+    <div class="col-lg-8">
+      <div class="modern-table mb-4">
+        <div class="section-header px-3 pt-3">
+          <h5>📦 Recent Orders</h5>
+          <div>
+            <button class="btn btn-sm btn-outline-secondary me-2">
+              <i class="fas fa-filter"></i> Filter
+            </button>
+            <button class="btn btn-sm btn-outline-secondary">
+              <i class="fas fa-download"></i> Export
+            </button>
+          </div>
+        </div>
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Client</th>
+              <th>Items</th>
+              <th>Due Date</th>
+              <th>Product</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for job in jobs|slice:":6" %}
+            <tr>
+              <td><strong>{{ job.id }}</strong></td>
+              <td>
+                <div class="fw-semibold">{{ job.client.company_name }}</div>
+                <small class="text-muted">{{ job.client.email }}</small>
+              </td>
+              <td>
+                <span class="badge bg-light text-dark">{{ job.quantity }} items</span>
+              </td>
+              <td><small class="text-muted">Due: {{ job.due_date|date:"M d, Y" }}</small></td>
+              <td><small class="text-muted">{{ job.product.name }}</small></td>
+              <td>
+                <button class="btn btn-sm btn-outline-primary">View</button>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">No orders available</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="mb-4">
+        <div class="section-header">
+          <h5>📋 Job Board</h5>
+          <button class="btn btn-sm btn-outline-primary">Summary (Order Wise)</button>
+        </div>
+        
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="summary-card" style="border-left-color: #ffc107;">
+              <h3 class="text-warning">{{ pending_count }}</h3>
+              <p>Pending</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="summary-card" style="border-left-color: #17a2b8;">
+              <h3 class="text-info">{{ in_progress_count }}</h3>
+              <p>In Progress</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="summary-card" style="border-left-color: #28a745;">
+              <h3 class="text-success">{{ completed_count }}</h3>
+              <p>Completed</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="summary-card" style="border-left-color: #6c757d;">
+              <h3 class="text-secondary">{{ jobs.count }}</h3>
+              <p>Total Jobs</p>
+            </div>
+          </div>
+        </div>
 
-    <div class="card p-3 shadow-sm mb-4">
-  <h6 class="fw-bold mb-3 text-secondary">Search or Add Client</h6>
-  <form method="GET" action="{% url 'dashboard:dashboard' %}">
-    <input type="text" name="search" class="form-control" placeholder="Search client by name or email">
-  </form>
-  <hr>
-  <form method="POST">
-    {% csrf_token %}
-    {{ client_form.as_p }}
-    <button type="submit" name="add_client" class="btn btn-primary mt-2">Save Client</button>
-  </form>
+        <div class="d-flex gap-2 mt-3">
+          <span class="badge bg-primary">Pending</span>
+          <span class="badge bg-info">In Progress</span>
+          <span class="badge bg-success">Completed</span>
+          <span class="badge bg-warning text-dark">Overdue</span>
+          <span class="badge bg-danger">Cancelled</span>
+        </div>
+      </div>
+      
+      <div class="chart-container mb-4">
+        <div class="section-header">
+          <h5>📈 Sales Orders (Last 7 months)</h5>
+          <div class="dropdown">
+            <button class="btn btn-sm btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+              <i class="fas fa-ellipsis-v"></i>
+            </button>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="#">Export</a></li>
+              <li><a class="dropdown-item" href="#">View Details</a></li>
+            </ul>
+          </div>
+        </div>
+        <canvas id="salesOrdersChart" height="200"></canvas>
+      </div>
+
+    </div>
+
+    <div class="col-lg-4">
+      
+      <div class="chart-container mb-4">
+        <div class="section-header">
+          <h5>📦 Most Ordered Products</h5>
+          <select class="filter-select">
+            <option>Last 7 days</option>
+            <option selected>Last 30 days</option>
+            <option>Last 90 days</option>
+          </select>
+        </div>
+        <canvas id="productsChart" height="200"></canvas>
+      </div>
+      
+      <div class="chart-container mb-4">
+        <div class="section-header">
+          <h5>👥 Customers</h5>
+          <input type="search" class="form-control form-control-sm w-50" placeholder="Search customers">
+        </div>
+        <div style="max-height: 280px; overflow-y: auto;">
+          {% for client in clients|slice:":5" %}
+          <div class="d-flex align-items-center justify-content-between border-bottom py-2">
+            <div class="d-flex align-items-center">
+              <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center me-2" 
+                   style="width:38px; height:38px; font-weight:600; font-size:0.9rem;">
+                {{ client.company_name|first|upper }}
+              </div>
+              <div>
+                <div class="fw-semibold small">{{ client.company_name }}</div>
+                <small class="text-muted">{{ client.email }}</small>
+              </div>
+            </div>
+            <small class="text-muted">{{ client.jobs.count }} jobs</small>
+          </div>
+          {% empty %}
+          <p class="text-muted text-center my-3 small">No customers available</p>
+          {% endfor %}
+        </div>
+      </div>
+      
+      </div>
+  </div>
+
 </div>
 
-
-    <div class="card shadow-sm p-3">
-      <h6 class="fw-bold mb-3 text-secondary">Clients List</h6>
-      <table class="table table-striped align-middle">
-        <thead>
-          <tr>
-            <th>Company</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Address</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for client in clients %}
-          <tr>
-            <td>{{ client.company_name }}</td>
-            <td>{{ client.email }}</td>
-            <td>{{ client.phone }}</td>
-            <td>{{ client.address }}</td>
-            <td><a href="{% url 'dashboard:view_client' client.id %}" class="btn btn-sm btn-outline-primary">View</a></td>
-          </tr>
-          {% empty %}
-          <tr><td colspan="5" class="text-center">No clients available.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- ================= JOBS TAB ================= -->
-  <div class="tab-pane fade" id="jobsTab" role="tabpanel" aria-labelledby="jobs-tab">
-    <h4 class="fw-bold mb-3"><i class="fas fa-briefcase"></i> Jobs</h4>
-    <div class="card shadow-sm p-3">
-      <table class="table table-bordered table-hover mt-2">
-        <thead class="table-light">
-          <tr>
-            <th>Client</th>
-            <th>Product</th>
-            <th>Quantity</th>
-            <th>Person In Charge</th>
-            <th>Status</th>
-            <th>Due Date</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for job in jobs %}
-          <tr data-job-id="{{ job.id }}">
-            <td>{{ job.client.company_name }}</td>
-            <td>{{ job.product.name }}</td>
-            <td>{{ job.quantity }}</td>
-            <td>
-              <input type="text" class="form-control form-control-sm assigned-to" value="{{ job.person_in_charge }}">
-            </td>
-            <td>
-              <select class="form-select form-select-sm status">
-                <option value="Pending" {% if job.status == 'Pending' %}selected{% endif %}>Pending</option>
-                <option value="In Progress" {% if job.status == 'In Progress' %}selected{% endif %}>In Progress</option>
-                <option value="Completed" {% if job.status == 'Completed' %}selected{% endif %}>Completed</option>
-              </select>
-            </td>
-            <td><input type="date" class="form-control form-control-sm due-date" value="{{ job.due_date|date:'Y-m-d' }}"></td>
-            <td>
-        <a href="{% url 'dashboard:job_quotes' job.id %}" class="btn btn-sm btn-primary">
-          View Quotes
-        </a>
-      </td>
-            <td><button class="btn btn-sm btn-outline-success update-job">Update</button></td>
-          </tr>
-          {% empty %}
-          <tr><td colspan="7" class="text-center">No jobs available.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- ================= REPORTS TAB ================= -->
-  <div class="tab-pane fade" id="reportsTab" role="tabpanel" aria-labelledby="reports-tab">
-    <h4 class="fw-bold mb-3"><i class="fas fa-file-lines"></i> Reports</h4>
-    <div class="card p-3 shadow-sm">
-      <p>Reports content will go here (charts, summaries, etc.)</p>
-    </div>
-  </div>
-</div>
-
-<!-- ================= CHARTS SCRIPT ================= -->
+<!-- Chart.js Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
-  // Project Status Pie Chart
-  const statusCtx = document.getElementById("projectStatusChart").getContext("2d");
-  new Chart(statusCtx, {
-    type: "pie",
+  // Sales Orders Chart (Line Chart)
+  const salesCtx = document.getElementById("salesOrdersChart").getContext("2d");
+  new Chart(salesCtx, {
+    type: "line",
     data: {
-      labels: ["Pending", "In Progress", "Completed"],
+      labels: ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"],
       datasets: [{
-        data: [{{ pending_count }}, {{ in_progress_count }}, {{ completed_count }}],
-        backgroundColor: ["#ffc107", "#17a2b8", "#28a745"]
+        label: "Orders",
+        data: [45, 52, 38, 65, 48, 58, 42],
+        fill: true,
+        backgroundColor: "rgba(13, 110, 253, 0.1)",
+        borderColor: "#0d6efd",
+        borderWidth: 2,
+        tension: 0.4,
+        pointRadius: 4,
+        pointBackgroundColor: "#0d6efd"
       }]
     },
-    options: { responsive: true }
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(0, 0, 0, 0.8)',
+          padding: 12,
+          cornerRadius: 8,
+          titleColor: '#fff',
+          bodyColor: '#fff'
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: '#6c757d', font: { size: 11 } }
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: "#f1f3f5" },
+          ticks: { color: '#6c757d', font: { size: 11 } }
+        }
+      }
+    }
   });
 
-  // Most Ordered Products Horizontal Bar Chart
-  const productCtx = document.getElementById("productBarChart").getContext("2d");
-  new Chart(productCtx, {
+  // Most Ordered Products Chart (Horizontal Bar Chart)
+  const productsCtx = document.getElementById("productsChart").getContext("2d");
+  new Chart(productsCtx, {
     type: "bar",
     data: {
       labels: {{ product_labels|safe }},
       datasets: [{
         label: "Quantity Ordered",
         data: {{ product_quantities|safe }},
-        backgroundColor: "#007bff"
+        backgroundColor: [
+          'rgba(13, 110, 253, 0.85)',
+          'rgba(25, 135, 84, 0.85)',
+          'rgba(255, 193, 7, 0.85)',
+          'rgba(220, 53, 69, 0.85)',
+          'rgba(111, 66, 193, 0.85)'
+        ],
+        borderRadius: 8,
+        borderWidth: 0,
+        barThickness: 32
       }]
     },
     options: {
       indexAxis: 'y',
       responsive: true,
-      plugins: { legend: { display: false } },
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(0, 0, 0, 0.8)',
+          padding: 12,
+          cornerRadius: 8,
+          titleColor: '#fff',
+          bodyColor: '#fff',
+          callbacks: {
+            label: function(context) {
+              return ' ' + context.parsed.x + ' orders';
+            }
+          }
+        }
+      },
       scales: {
-        x: { beginAtZero: true },
-        y: { ticks: { font: { size: 12 } } }
+        x: {
+          beginAtZero: true,
+          grid: { color: "#f1f3f5", drawBorder: false },
+          ticks: { color: '#6c757d', font: { size: 11 } }
+        },
+        y: {
+          grid: { display: false, drawBorder: false },
+          ticks: { color: '#2c3e50', font: { size: 12, weight: '600' } }
+        }
       }
     }
   });
-
-  // Job Update AJAX
-  document.querySelectorAll(".update-job").forEach(button => {
-    button.addEventListener("click", function() {
-      const row = this.closest("tr");
-      const jobId = row.dataset.jobId;
-      const personInCharge = row.querySelector(".assigned-to").value;
-      const status = row.querySelector(".status").value;
-      const dueDate = row.querySelector(".due-date").value;
-
-      const formData = new FormData();
-      formData.append("id", jobId);
-      formData.append("person_in_charge", personInCharge);
-      formData.append("status", status);
-      formData.append("due_date", dueDate);
-
-      fetch("{% url 'dashboard:update_job' %}", {
-        method: "POST",
-        headers: { "X-CSRFToken": "{{ csrf_token }}" },
-        body: formData
-      })
-      .then(response => response.json())
-      .then(data => {
-        if (data.success) {
-          alert("Job updated successfully!");
-        } else {
-          alert("Error: " + data.error);
-        }
-      })
-      .catch(error => alert("Request failed: " + error));
-    });
-  });
 });
 </script>
+
+<!-- Font Awesome for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+<!-- Responsive grid for navigation cards -->
+@media (min-width: 768px) {
+  .col-md-1-5 {
+    flex: 0 0 12.5%;
+    max-width: 12.5%;
+  }
+}
+
+@media (min-width: 992px) {
+  .col-lg-1-5 {
+    flex: 0 0 12.5%;
+    max-width: 12.5%;
+  }
+}
+</style>
+
 {% endblock %}

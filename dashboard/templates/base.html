@@ -147,27 +147,30 @@
     </div>
 
     <ul class="nav flex-column mt-3" id="dashboardTabs" role="tablist">
-  <li class="nav-item">
-    <button class="nav-link active w-100 text-start" id="overview-tab"
-            data-bs-toggle="tab" data-bs-target="#overviewTab"
-            type="button" role="tab">
+  <li class="nav-item mb-2">
+    <a href="{% url 'dashboard:dashboard' %}" 
+     class="nav-link w-100 text-start d-flex align-items-center"
+     style="color: #0423c2;">
       <i class="fa-solid fa-chart-pie me-2"></i><span>Dashboard</span>
-    </button>
+    </a>
   </li>
-  <li class="nav-item">
-    <button class="nav-link w-100 text-start" id="clients-tab"
-            data-bs-toggle="tab" data-bs-target="#clientsTab"
-            type="button" role="tab">
-      <i class="fa-solid fa-users me-2"></i><span>Clients</span>
-    </button>
-  </li>
-  <li class="nav-item">
-    <button class="nav-link w-100 text-start" id="jobs-tab"
-            data-bs-toggle="tab" data-bs-target="#jobsTab"
-            type="button" role="tab">
-      <i class="fa-solid fa-briefcase me-2"></i><span>Jobs</span>
-    </button>
-  </li>
+  <li class="nav-item mb-2">
+  <a href="{% url 'dashboard:clients_page' %}" 
+     class="nav-link w-100 text-start d-flex align-items-center"
+     style="color: #0423c2;">
+    <i class="fa-solid fa-users me-2"></i>
+    <span>Clients</span>
+  </a>
+</li>
+
+  <li class="nav-item mb-2">
+  <a href="{% url 'dashboard:jobs_page' %}" 
+     class="nav-link w-100 text-start d-flex align-items-center"
+     style="color: #0423c2;">
+    <i class="fa-solid fa-briefcase me-2"></i>
+    <span>Jobs</span>
+  </a>
+</li>
   <li class="nav-item">
     <button class="nav-link w-100 text-start" id="quotes-tab"
             data-bs-toggle="tab" data-bs-target="#quotesTab"
@@ -217,7 +220,6 @@
   <!-- Main Content -->
   <div class="content">
     <div class="topbar">
-      <button id="sidebarToggleTop" class="toggle-btn"><i class="fas fa-bars"></i></button>
       <h5 class="mb-0">Dashboard Overview</h5>
       <div>
         <i class="fas fa-bell me-3 text-muted"></i>

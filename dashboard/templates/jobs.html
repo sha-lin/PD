@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Jobs | Dashboard{% endblock %}
+{% block content %}
+
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0">
+      <i class="fas fa-briefcase text-primary"></i> Jobs
+    </h4>
+
+    <!-- 🔽 Filter Dropdown -->
+    <div class="d-flex align-items-center">
+      <label for="jobStatusFilter" class="me-2 fw-semibold text-secondary">Filter by Status:</label>
+      <select id="jobStatusFilter" class="form-select form-select-sm" style="width: 180px;">
+        <option value="All">All</option>
+        <option value="Pending">Pending</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Completed">Completed</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card shadow-sm p-3">
+    <table class="table table-bordered table-hover mt-2 align-middle" id="jobsTable">
+      <thead class="table-light">
+        <tr>
+          <th>Client</th>
+          <th>Product</th>
+          <th>Quantity</th>
+          <th>Person In Charge</th>
+          <th>Status</th>
+          <th>Due Date</th>
+          <th>Priority</th>
+
+          <th colspan="2">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+        <tr class="job-row" data-status="{{ job.status }}" data-job-id="{{ job.id }}">
+          <td>{{ job.client.company_name }}</td>
+          <td>{{ job.product.name }}</td>
+          <td>{{ job.quantity }}</td>
+
+          <!-- Editable Fields -->
+          <td>
+            <input type="text" class="form-control form-control-sm assigned-to" value="{{ job.person_in_charge }}">
+          </td>
+
+          <td>
+            <select class="form-select form-select-sm status">
+              <option value="Pending" {% if job.status == 'Pending' %}selected{% endif %}>Pending</option>
+              <option value="In Progress" {% if job.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+              <option value="Completed" {% if job.status == 'Completed' %}selected{% endif %}>Completed</option>
+            </select>
+          </td>
+
+          <td>
+            <input type="date" class="form-control form-control-sm due-date" value="{{ job.due_date|date:'Y-m-d' }}">
+          </td>
+          
+
+          <td>
+            <a href="{% url 'dashboard:job_quotes' job.id %}" class="btn btn-sm btn-primary">
+              <i class="fas fa-file-invoice"></i> View Quotes
+            </a>
+          </td>
+
+          <td>
+            <button class="btn btn-sm btn-outline-success update-job">
+              <i class="fas fa-save"></i> Update
+            </button>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="text-center py-3 text-muted">No jobs available.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ================= JOB FILTER + UPDATE SCRIPT ================= -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  // 🔹 Job Update Logic (same as before)
+  document.querySelectorAll(".update-job").forEach(button => {
+    button.addEventListener("click", function() {
+      const row = this.closest("tr");
+      const jobId = row.dataset.jobId;
+      const personInCharge = row.querySelector(".assigned-to").value;
+      const status = row.querySelector(".status").value;
+      const dueDate = row.querySelector(".due-date").value;
+
+      const formData = new FormData();
+      formData.append("id", jobId);
+      formData.append("person_in_charge", personInCharge);
+      formData.append("status", status);
+      formData.append("due_date", dueDate);
+
+      fetch("{% url 'dashboard:update_job' %}", {
+        method: "POST",
+        headers: { "X-CSRFToken": "{{ csrf_token }}" },
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          alert("✅ Job updated successfully!");
+          // Update the data-status attribute so the filter remains correct
+          row.dataset.status = status;
+        } else {
+          alert("❌ Error: " + data.error);
+        }
+      })
+      .catch(error => alert("Request failed: " + error));
+    });
+  });
+
+  // 🔹 Filter Jobs by Status
+  document.getElementById("jobStatusFilter").addEventListener("change", function() {
+    const selectedStatus = this.value;
+    const rows = document.querySelectorAll(".job-row");
+
+    rows.forEach(row => {
+      const status = row.getAttribute("data-status");
+      if (selectedStatus === "All" || status === selectedStatus) {
+        row.style.display = "";
+      } else {
+        row.style.display = "none";
+      }
+    });
+  });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}Clients | Dashboard{% endblock %}
+{% block content %}
+
+<style>
+  body {
+    background-color: #f4f6f8;
+  }
+
+  .section-title {
+    font-weight: 600;
+    color: #333;
+  }
+
+  .card {
+    border-radius: 12px;
+    border: 1px solid #e0e0e0;
+  }
+
+  .card-header {
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    font-weight: 500;
+  }
+
+  .form-label {
+    font-weight: 500;
+    color: #555;
+  }
+
+  .btn-primary {
+    background-color: #005eff;
+    border: none;
+  }
+
+  .btn-primary:hover {
+    background-color: #0049c7;
+  }
+
+  .table thead th {
+    background-color: #f9fafb;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .search-box input {
+    border-radius: 8px;
+    padding: 10px 15px;
+    border: 1px solid #ccc;
+  }
+</style>
+
+<div class="container-fluid px-4 py-4">
+
+  <!-- ================= CLIENTS SECTION ================= -->
+  <div id="clientsSection">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="section-title"><i class="fas fa-users me-2 text-primary"></i>Clients Management</h3>
+    </div>
+
+    <!-- Add Client Form -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white">
+        <h6 class="mb-0 text-secondary"><i class="fa-solid fa-user-plus me-2 text-primary"></i>Add New Client</h6>
+      </div>
+      <div class="card-body">
+        <form method="POST" class="row g-3">
+          {% csrf_token %}
+          <div class="col-md-4">
+            <label class="form-label">Company Name</label>
+            {{ client_form.company_name }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Email</label>
+            {{ client_form.email }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Phone</label>
+            {{ client_form.phone }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Address</label>
+            {{ client_form.address }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Preferred Communication Channel</label>
+            <select name="preferred_channel" class="form-select" required>
+              <option value="" disabled selected>Select Channel</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Email">Email</option>
+              <option value="Phone">Phone</option>
+            </select>
+          </div>
+          <div class="col-12 mt-2 text-end">
+            <button type="submit" name="add_client" class="btn btn-primary px-4">
+              <i class="fas fa-save me-2"></i>Save Client
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Clients List -->
+    <div class="card shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 text-secondary"><i class="fa-solid fa-table-list me-2 text-primary"></i>Clients List</h6>
+        <form method="GET" class="search-box d-flex" id="clientSearchForm">
+          <input type="text" name="search" id="searchInput" class="form-control me-2"
+                 placeholder="Search by name or email">
+          <button type="button" id="searchBtn" class="btn btn-outline-primary"><i class="fas fa-search"></i></button>
+        </form>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Address</th>
+              <th>Preferred Channel</th>
+              <th>Date Added</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="clientTable">
+            {% for client in clients %}
+            <tr>
+              <td>{{ client.company_name }}</td>
+              <td>{{ client.email }}</td>
+              <td>{{ client.phone }}</td>
+              <td>{{ client.address }}</td>
+              <td>{{ client.preferred_channel }}</td>
+              <td>{{ client.uploaded_at|date:"Y-m-d" }}</td>
+              <td>
+                <a href="{% url 'dashboard:view_client' client.id %}" class="btn btn-sm btn-outline-primary">
+                  <i class="fas fa-eye"></i> View
+                </a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center py-3">No clients available.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Filter clients locally by search keyword
+  document.getElementById("searchBtn").addEventListener("click", function () {
+    const searchTerm = document.getElementById("searchInput").value.toLowerCase();
+    const rows = document.querySelectorAll("#clientTable tr");
+
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(searchTerm) ? "" : "none";
+    });
+  });
+</script>
+
+{% endblock %}
